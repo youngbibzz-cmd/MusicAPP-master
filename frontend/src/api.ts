@@ -1,6 +1,6 @@
 import type { ItunesSearchResult, Playlist, PlaylistDetail, Role, Song, SongPage, User } from "./types"; // data shapes
 
-const BASE: string = import.meta.env.VITE_API_URL ?? "http://localhost:8081"; // backend address
+const BASE: string = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8081" : ""); // backend address
 
 export const getToken = (): string | null => localStorage.getItem("token"); // read the saved login token
 

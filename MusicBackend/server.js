@@ -57,8 +57,8 @@ app.use(express.urlencoded({ extended: true }));
 // e.g. http://localhost:8081/uploads/12345-song.mp3
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// A simple test page: open http://localhost:8081/ to check the server is alive.
-app.get("/", (req, res) => res.json({ message: "Music API is running" }));
+// Health endpoint used by the hosting platform and local checks.
+app.get("/api/health", (req, res) => res.json({ message: "Music API is running" }));
 
 // Connect each group of URLs to the file that handles them.
 // Anything starting with /api/auth goes to authRoutes.js (register, login, my account).
@@ -73,6 +73,17 @@ app.use("/api/artists", require("./routes/artistRoutes"));
 app.use("/api/playlists", require("./routes/playlistRoutes"));
 // Anything starting with /api/users goes to userRoutes.js (admin only).
 app.use("/api/users", require("./routes/userRoutes"));
+
+// Serve the built frontend from this same service in production. API and uploaded
+// audio routes stay above this fallback so they are never mistaken for app pages.
+const frontendDist = path.join(__dirname, "..", "frontend", "dist");
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(frontendDist));
+  app.get(/.*/, (req, res, next) => {
+    if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/")) return next();
+    return res.sendFile(path.join(frontendDist, "index.html"));
+  });
+}
 
 // If the URL didn't match ANY route above, send a "not found" message.
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));

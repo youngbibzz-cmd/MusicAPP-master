@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"; // React tools
 import type { Song } from "./types"; // song shape
 
-const BASE: string = import.meta.env.VITE_API_URL ?? "http://localhost:8081"; // CHANGED: backend address
+const BASE: string = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8081" : ""); // CHANGED: backend address
 
 const resolveUrl = (url: string): string => (url.startsWith("http") ? url : `${BASE}${url}`); // CHANGED: "/uploads/x.mp3" becomes a full backend link
 
