@@ -1,0 +1,293 @@
+/* ===== 1. Design tokens: colours and values used everywhere ===== */
+:root {
+  color-scheme: dark; /* native controls (dropdowns, scrollbars) use dark mode */
+  --bg: #07070f; /* page background, almost black */
+  --panel: rgba(255, 255, 255, 0.07); /* glass fill */
+  --panel-2: rgba(255, 255, 255, 0.13); /* stronger glass, used on hover */
+  --border: rgba(255, 255, 255, 0.16); /* glass outline */
+  --text: #f8f7ff; /* main text */
+  --muted: #c7c4e0; /* secondary text, bright enough to read easily */
+  --violet: #8b5cf6; /* accent colour 1 */
+  --pink: #ec4899; /* accent colour 2 */
+  --amber: #f59e0b; /* accent colour 3 */
+  --good: #6ee7b7; /* success green */
+  --bad: #fda4af; /* error pink-red */
+  --grad: linear-gradient(135deg, var(--violet), var(--pink)); /* main brand gradient */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* smooth, springy easing for animations */
+}
+
+/* ===== 2. Base styles ===== */
+* { box-sizing: border-box; } /* padding never makes things wider */
+html { scroll-behavior: smooth; } /* smooth scrolling */
+body {
+  margin: 0; /* remove the browser's default margin */
+  min-height: 100vh; /* fill the whole screen */
+  font-family: "Outfit", system-ui, sans-serif; /* modern font with a safe fallback */
+  font-size: 1.08rem; /* comfortably large text */
+  line-height: 1.55; /* roomy lines */
+  color: var(--text); /* light text on dark */
+  background: var(--bg); /* near-black base */
+  -webkit-font-smoothing: antialiased; /* crisper text on Mac/iOS */
+  overflow-x: hidden; /* never scroll sideways */
+}
+body::before { /* animated glowing background */
+  content: ""; /* needed for a pseudo-element */
+  position: fixed; /* stays put while scrolling */
+  inset: -25%; /* bigger than the screen so edges never show */
+  z-index: -2; /* behind everything */
+  background: radial-gradient(40% 35% at 20% 20%, rgba(139, 92, 246, 0.45), transparent 70%), radial-gradient(35% 35% at 80% 15%, rgba(236, 72, 153, 0.35), transparent 70%), radial-gradient(40% 40% at 60% 90%, rgba(59, 130, 246, 0.28), transparent 70%); /* violet, pink and blue glows */
+  filter: blur(40px); /* soften the glows */
+  animation: aurora 22s ease-in-out infinite alternate; /* drift slowly */
+}
+body::after { /* faint dotted texture */
+  content: ""; /* needed for a pseudo-element */
+  position: fixed; /* stays put while scrolling */
+  inset: 0; /* cover the screen */
+  z-index: -1; /* above the glow, below the content */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.4px); /* tiny dots */
+  background-size: 30px 30px; /* dot spacing */
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%); /* fade the dots toward the edges (Safari/Chrome) */
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 20%, transparent 75%); /* fade the dots toward the edges */
+  opacity: 0.5; /* keep it subtle */
+  pointer-events: none; /* never block clicks */
+}
+@keyframes aurora { to { transform: translate3d(4%, -3%, 0) scale(1.12) rotate(4deg); } } /* slow drifting motion */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } } /* fade up into place */
+@keyframes shine { to { background-position: 200% center; } } /* moving gradient text */
+@keyframes pop { from { opacity: 0; transform: translate(-50%, 14px); } } /* toast slides up */
+a { color: inherit; text-decoration: none; } /* links look like normal text */
+h1, h2, h3 { margin: 0; letter-spacing: -0.01em; } /* we control spacing ourselves */
+h2 { font-size: 1.6rem; font-weight: 700; } /* section headings */
+p { margin: 0; } /* we control spacing ourselves */
+::selection { background: rgba(236, 72, 153, 0.5); color: #fff; } /* highlighted text colour */
+:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 3px; } /* clear keyboard focus ring */
+* { scrollbar-width: thin; scrollbar-color: rgba(139, 92, 246, 0.7) transparent; } /* slim purple scrollbars (Firefox) */
+::-webkit-scrollbar { width: 10px; height: 10px; } /* scrollbar size (Chrome, Edge) */
+::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.6); border-radius: 999px; } /* scrollbar handle */
+.muted { color: var(--muted); } /* secondary text */
+.error { color: var(--bad); background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.35); padding: 0.6rem 0.9rem; border-radius: 0.8rem; } /* error box */
+.ok { color: var(--good); background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); padding: 0.6rem 0.9rem; border-radius: 0.8rem; } /* success box */
+.empty { text-align: center; color: var(--muted); padding: 3rem 1rem; border: 1px dashed var(--border); border-radius: 1.2rem; margin: 1rem 0; } /* "nothing here" message */
+.grow { flex: 1; min-width: 0; } /* fill the leftover space in a row */
+.spacer { flex: 1; } /* pushes items to the right */
+.grad-text { background: linear-gradient(90deg, #a78bfa, #f472b6, #fbbf24, #a78bfa); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; } /* shimmering gradient text */
+
+/* ===== 3. Layout ===== */
+.page {
+  max-width: 1200px; /* keep content from getting too wide */
+  margin: 0 auto; /* centre it */
+  padding: 1.5rem 1.25rem 9rem; /* breathing room, extra at the bottom for the player */
+}
+.stack { display: grid; gap: 1.5rem; max-width: 540px; margin: 0 auto; } /* stacked cards */
+.row { display: flex; align-items: center; gap: 0.75rem; margin: 0.7rem 0; } /* items in a line */
+.split { display: grid; grid-template-columns: 330px 1fr; gap: 1.25rem; align-items: start; } /* two columns */
+
+/* ===== 4. Navigation bar ===== */
+.nav {
+  position: sticky; /* stays at the top while scrolling */
+  top: 0; /* stick to the very top */
+  z-index: 20; /* above the page content */
+  display: flex; /* items in a row */
+  align-items: center; /* vertically centred */
+  flex-wrap: wrap; /* wrap on small screens */
+  gap: 0.5rem 1rem; /* space between items */
+  padding: 0.75rem clamp(1rem, 4vw, 2.5rem); /* inner spacing */
+  background: rgba(7, 7, 15, 0.7); /* see-through dark */
+  backdrop-filter: blur(18px) saturate(1.3); /* frosted glass effect */
+  border-bottom: 1px solid var(--border); /* thin line under the bar */
+}
+.nav::after { /* glowing line under the bar */
+  content: ""; /* needed for a pseudo-element */
+  position: absolute; /* placed relative to the bar */
+  left: 0; right: 0; bottom: -1px; /* along the bottom edge */
+  height: 1px; /* hairline */
+  background: linear-gradient(90deg, transparent, var(--violet), var(--pink), transparent); /* fades out at the ends */
+  opacity: 0.8; /* slightly soft */
+}
+.brand { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.45)); } /* glowing gradient logo */
+.nav-links { display: flex; gap: 0.25rem; flex-wrap: wrap; } /* the main links */
+.link { padding: 0.5rem 0.95rem; border-radius: 999px; color: var(--muted); font-weight: 500; transition: color 0.2s, background 0.2s; } /* a pill-shaped link */
+.link:hover { color: var(--text); background: var(--panel); } /* hover effect */
+.link.active { color: #fff; background: linear-gradient(135deg, rgba(139, 92, 246, 0.45), rgba(236, 72, 153, 0.35)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); } /* the current page */
+.badge { font-size: 0.72rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--panel-2); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; } /* tiny role label */
+.badge.musician { background: rgba(236, 72, 153, 0.4); } /* pink for musicians */
+.badge.admin { background: rgba(245, 158, 11, 0.4); } /* amber for admins */
+
+/* ===== 5. Buttons ===== */
+.btn {
+  position: relative; /* lets the shine sit inside */
+  overflow: hidden; /* clip the shine */
+  display: inline-block; /* behaves like a button even as a link */
+  border: 0; /* remove the default border */
+  cursor: pointer; /* hand cursor */
+  padding: 0.7rem 1.3rem; /* inner spacing */
+  border-radius: 999px; /* fully rounded */
+  background: var(--grad); /* brand gradient */
+  color: #fff; /* white text */
+  font: inherit; /* use the page font */
+  font-weight: 600; /* semi-bold */
+  text-align: center; /* centre the label */
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4); /* soft glow */
+  transition: transform 0.2s var(--ease), box-shadow 0.2s; /* smooth hover */
+}
+.btn::after { /* the moving shine */
+  content: ""; /* needed for a pseudo-element */
+  position: absolute; /* placed over the button */
+  inset: 0; /* cover it */
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%); /* a diagonal light streak */
+  transform: translateX(-120%); /* start off to the left */
+  transition: transform 0.6s var(--ease); /* sweep across */
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(236, 72, 153, 0.5); } /* lift on hover */
+.btn:hover:not(:disabled)::after { transform: translateX(120%); } /* sweep the shine across */
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.98); } /* press effect */
+.btn:disabled { opacity: 0.5; cursor: not-allowed; } /* greyed out */
+.btn.ghost { background: var(--panel); border: 1px solid var(--border); box-shadow: none; } /* quiet button */
+.btn.ghost:hover:not(:disabled) { background: var(--panel-2); box-shadow: none; } /* quiet button hover */
+.btn.danger { background: rgba(244, 63, 94, 0.18); color: #ffd1d9; border: 1px solid rgba(244, 63, 94, 0.5); box-shadow: none; } /* delete button */
+.btn.danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.35); box-shadow: 0 8px 24px rgba(244, 63, 94, 0.3); } /* delete button hover */
+.btn.ghost::after, .btn.danger::after { display: none; } /* no shine on quiet buttons */
+.icon-btn { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; transition: transform 0.2s var(--ease), background 0.2s; } /* round icon button */
+.icon-btn:hover:not(:disabled) { background: var(--panel-2); transform: scale(1.1); } /* grow on hover */
+.icon-btn.big { width: 3.2rem; height: 3.2rem; background: var(--grad); border: 0; box-shadow: 0 6px 22px rgba(236, 72, 153, 0.5); } /* the main play button */
+.icon-btn:disabled { opacity: 0.4; cursor: not-allowed; } /* greyed out */
+
+/* ===== 6. Forms ===== */
+.input {
+  width: 100%; /* fill the available width */
+  padding: 0.75rem 1rem; /* inner spacing */
+  border-radius: 0.9rem; /* rounded corners */
+  border: 1px solid var(--border); /* thin outline */
+  background: rgba(255, 255, 255, 0.07); /* faint fill */
+  color: var(--text); /* light text */
+  font: inherit; /* use the page font */
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; /* smooth focus effect */
+}
+.input:focus { outline: none; border-color: #a78bfa; background: rgba(255, 255, 255, 0.1); box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.3); } /* glowing focus ring */
+.input::placeholder { color: #aaa6c8; } /* readable placeholder text */
+.input option { background: #17132b; color: var(--text); } /* dark, readable dropdown options */
+.input[type="file"]::file-selector-button { margin-right: 0.8rem; padding: 0.45rem 0.9rem; border: 0; border-radius: 999px; background: var(--grad); color: #fff; font: inherit; font-weight: 600; cursor: pointer; } /* styled "Choose file" button */
+.form-card, .panel { padding: 1.6rem; border-radius: 1.4rem; background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04)); border: 1px solid var(--border); backdrop-filter: blur(14px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); } /* glass cards */
+.form-card { display: grid; gap: 0.95rem; max-width: 540px; margin: 1rem auto; width: 100%; animation: rise 0.6s var(--ease) backwards; } /* stacked form fields */
+.danger-zone { border-color: rgba(244, 63, 94, 0.5); } /* red outline for dangerous actions */
+
+/* ===== 7. Home page ===== */
+.hero { padding: 3rem 0 1.5rem; text-align: center; animation: rise 0.7s var(--ease) backwards; } /* headline area */
+.hero h1 { font-size: clamp(2.2rem, 6.5vw, 4rem); font-weight: 800; line-height: 1.08; text-wrap: balance; text-shadow: 0 0 50px rgba(139, 92, 246, 0.4); } /* big responsive headline */
+.hero p { margin-top: 0.9rem; font-size: 1.2rem; } /* subtitle */
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0; } /* search row */
+.toolbar .input { width: auto; } /* let the filters size themselves */
+.toolbar .grow { width: auto; min-width: 220px; } /* the search box takes the leftover space */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem; } /* responsive song grid */
+.card {
+  display: grid; /* stack the content */
+  gap: 0.5rem; /* space between parts */
+  align-content: start; /* keep content at the top */
+  padding: 0.9rem; /* inner spacing */
+  border-radius: 1.4rem; /* rounded corners */
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)); /* glass fill */
+  border: 1px solid var(--border); /* glass outline */
+  transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s; /* smooth hover */
+  animation: rise 0.6s var(--ease) backwards; /* fade up on load */
+}
+.card:nth-child(2) { animation-delay: 0.05s; } /* stagger the entrance */
+.card:nth-child(3) { animation-delay: 0.1s; } /* stagger the entrance */
+.card:nth-child(4) { animation-delay: 0.15s; } /* stagger the entrance */
+.card:nth-child(5) { animation-delay: 0.2s; } /* stagger the entrance */
+.card:nth-child(6) { animation-delay: 0.25s; } /* stagger the entrance */
+.card:nth-child(n + 7) { animation-delay: 0.3s; } /* the rest come last */
+.card:hover { transform: translateY(-6px); border-color: rgba(167, 139, 250, 0.7); box-shadow: 0 22px 44px rgba(139, 92, 246, 0.3); } /* lift and glow on hover */
+.card h3 { font-size: 1.15rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* one-line song title */
+.card .input { padding: 0.5rem 0.75rem; font-size: 0.95rem; } /* compact dropdown */
+.card .btn { padding: 0.5rem 1rem; font-size: 0.95rem; } /* compact delete button */
+.cover { position: relative; aspect-ratio: 1; border-radius: 1rem; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 10px 24px rgba(0, 0, 0, 0.35); } /* square cover art */
+.cover::before { content: "♪"; position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; font-size: 4rem; color: rgba(255, 255, 255, 0.4); text-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); pointer-events: none; } /* big music note */
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, 0.28), transparent 45%, rgba(0, 0, 0, 0.25)); pointer-events: none; } /* glossy highlight */
+.artwork-image { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.play { position: absolute; z-index: 2; right: 0.7rem; bottom: 0.7rem; width: 3rem; height: 3rem; border-radius: 50%; border: 0; cursor: pointer; background: #fff; color: #1a1030; font-size: 1.05rem; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); opacity: 0; transform: translateY(8px) scale(0.9); transition: opacity 0.25s, transform 0.25s var(--ease); } /* play button, hidden until hover */
+.card:hover .play, .card:focus-within .play, .play:focus-visible { opacity: 1; transform: none; } /* reveal it on hover or keyboard focus */
+.play:hover:not(:disabled) { transform: scale(1.12); } /* grow when pointed at */
+.play:disabled { opacity: 0.35; cursor: not-allowed; } /* no audio for this song */
+@media (hover: none) { .play { opacity: 1; transform: none; } } /* touch screens have no hover, so always show it */
+.meta { display: flex; align-items: center; gap: 0.6rem; } /* genre and length */
+.pill { padding: 0.15rem 0.7rem; border-radius: 999px; background: rgba(139, 92, 246, 0.3); border: 1px solid rgba(167, 139, 250, 0.45); font-size: 0.85rem; } /* genre label */
+.pager { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 2.2rem; } /* page buttons */
+
+/* ===== 8. Playlists and admin ===== */
+.list-btn { display: block; width: 100%; text-align: left; margin-top: 0.55rem; padding: 0.75rem 1rem; border-radius: 0.9rem; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); color: var(--text); font: inherit; cursor: pointer; transition: background 0.2s, transform 0.2s var(--ease); } /* a playlist in the list */
+.list-btn:hover { background: var(--panel-2); transform: translateX(3px); } /* nudge on hover */
+.list-btn.active { background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(236, 72, 153, 0.25)); border-color: #a78bfa; } /* the open playlist */
+.song-row { padding: 0.55rem 0.7rem; border-radius: 0.9rem; background: rgba(255, 255, 255, 0.05); transition: background 0.2s; } /* one song in a playlist */
+.song-row:hover { background: rgba(255, 255, 255, 0.1); } /* hover highlight */
+.table-wrap { overflow-x: auto; } /* scroll sideways on small screens */
+.table { width: 100%; border-collapse: collapse; } /* the users table */
+.table th, .table td { text-align: left; padding: 0.8rem 0.7rem; border-bottom: 1px solid var(--border); } /* cell spacing */
+.table th { color: var(--muted); font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; } /* column titles */
+.table tbody tr { transition: background 0.2s; } /* smooth row hover */
+.table tbody tr:hover { background: rgba(255, 255, 255, 0.05); } /* row highlight */
+.table .input { width: auto; padding: 0.45rem 0.7rem; } /* compact role menu */
+.table .btn { padding: 0.45rem 0.9rem; } /* compact delete button */
+
+/* ===== 9. Floating music player ===== */
+.player {
+  position: fixed; /* stays on screen */
+  left: 1rem; right: 1rem; bottom: 1rem; /* floats above the bottom edge */
+  z-index: 30; /* above everything */
+  display: flex; align-items: center; flex-wrap: wrap; /* items in a row */
+  gap: 0.75rem 1.1rem; /* space between items */
+  max-width: 1100px; /* don't stretch too wide */
+  margin: 0 auto; /* centre it */
+  padding: 0.75rem 1.1rem; /* inner spacing */
+  background: rgba(18, 14, 38, 0.82); /* dark glass */
+  backdrop-filter: blur(22px) saturate(1.4); /* frosted effect */
+  border: 1px solid rgba(255, 255, 255, 0.18); /* glass outline */
+  border-radius: 1.5rem; /* rounded floating bar */
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 40px rgba(139, 92, 246, 0.2); /* depth and a purple glow */
+  animation: rise 0.5s var(--ease); /* slides up when a song starts */
+}
+.mini-cover { position: relative; overflow: hidden; width: 3.2rem; height: 3.2rem; flex: none; border-radius: 0.8rem; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.25); } /* small cover art */
+.artwork-editor { display: grid; gap: 0.5rem; }
+.player-info { display: grid; min-width: 120px; max-width: 220px; } /* title above artist */
+.player-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* one-line title */
+.controls { display: flex; align-items: center; gap: 0.45rem; } /* the three buttons */
+.range { -webkit-appearance: none; appearance: none; flex: 1; min-width: 150px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); outline: none; cursor: pointer; } /* progress slider track */
+.range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.45), 0 0 14px rgba(236, 72, 153, 0.8); } /* slider handle (Chrome, Edge, Safari) */
+.range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.45), 0 0 14px rgba(236, 72, 153, 0.8); } /* slider handle (Firefox) */
+.range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--grad); } /* played part of the bar (Firefox) */
+.time { font-size: 0.9rem; white-space: nowrap; font-variant-numeric: tabular-nums; } /* 1:12 / 3:35 */
+
+/* ===== 10. Small extras ===== */
+.toast { position: fixed; left: 50%; bottom: 7.5rem; transform: translateX(-50%); padding: 0.75rem 1.3rem; border-radius: 999px; background: var(--grad); color: #fff; font-weight: 600; z-index: 40; box-shadow: 0 12px 30px rgba(236, 72, 153, 0.45); animation: pop 0.35s var(--ease); } /* pop-up message */
+.bar { height: 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; } /* upload progress track */
+.bar span { display: block; height: 100%; background: var(--grad); box-shadow: 0 0 14px rgba(236, 72, 153, 0.7); transition: width 0.2s; } /* upload progress fill */
+
+/* ===== 11. Small screens ===== */
+@media (max-width: 760px) {
+  .split { grid-template-columns: 1fr; } /* stack the two columns */
+  .hero { padding-top: 1.5rem; } /* less space at the top */
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; } /* two songs per row on phones */
+  .player { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; border-radius: 1.2rem; } /* tighter floating bar */
+  .range { order: 5; flex-basis: 100%; } /* progress bar gets its own line */
+  .toast { bottom: 9rem; } /* sits above the taller player */
+}
+
+/* ===== 12. Respect "reduce motion" settings ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; } /* turn off all animation for people who ask */
+}
+
+/* Apple iTunes catalog search */
+.catalog-panel { margin-top: 2rem; }
+.catalog-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.catalog-heading h2 { margin-bottom: .35rem; }
+.catalog-search { width: min(100%, 22rem); }
+.catalog-attribution { margin: .75rem 0; }
+.itunes-artwork { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.itunes-album { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.itunes-store-link { display: inline-flex; min-height: 2.25rem; align-items: center; justify-content: center; margin-top: .75rem; color: inherit; text-decoration: none; }
+.itunes-store-link img { display: block; width: auto; height: 2rem; max-width: 100%; }
+.itunes-store-link span { padding: .55rem .9rem; border-radius: .5rem; background: #111; color: white; font-size: .85rem; font-weight: 650; }
+.itunes-preview { margin-top: .7rem; }
+.itunes-preview audio { display: block; width: 100%; height: 2.5rem; }
+.itunes-preview small { display: block; margin-top: .35rem; color: var(--muted, #9ca3af); font-size: .72rem; }
+@media (max-width: 640px) { .catalog-heading { align-items: stretch; flex-direction: column; } .catalog-search { width: 100%; } }

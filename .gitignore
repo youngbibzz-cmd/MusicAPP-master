@@ -1,0 +1,6 @@
+MusicBackend/.env
+frontend/.env
+**/node_modules/
+frontend/dist/
+MusicBackend/uploads/
+*.log

@@ -1,0 +1,13 @@
+{
+  "name": "musicapp-master",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix MusicBackend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix MusicBackend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "test": "npm --prefix MusicBackend test",
+    "seed:admin": "npm --prefix MusicBackend run seed:admin"
+  }
+}
